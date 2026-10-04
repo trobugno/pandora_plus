@@ -879,24 +879,26 @@ func _on_hour_changed(new_hour: int):
 Updates all NPC schedules to current game time.
 
 ```gdscript
-func update_all_schedules(npcs: Array, current_game_hour: int) -> void
+func update_all_schedules(npcs: Array, current_game_hour: int, current_game_minute: int = 0) -> void
 ```
 
 **Parameters:**
 - `npcs`: Array of all NPCs
 - `current_game_hour`: Current hour (0-23)
+- `current_game_minute`: Current minute (0-59) — optional, 1.5.0+
 
 **Emits:** `npc_schedule_updated` for each NPC
 
 **Example:**
 ```gdscript
-# Connect to time system
-PPTimeManager.hour_changed.connect(_on_hour_changed)
+# Connect to time system (schedule entries can start/end on any minute)
+PPTimeManager.minute_changed.connect(_on_minute_changed)
 
-func _on_hour_changed(new_hour: int):
-    PPNPCUtils.update_all_schedules(all_npcs, new_hour)
-    print("Updated schedules for hour %d" % new_hour)
+func _on_minute_changed(_old_minute: int, new_minute: int):
+    PPNPCUtils.update_all_schedules(all_npcs, PPTimeManager.get_current_hour(), new_minute)
 ```
+
+> NPCs spawned through `PPNPCManager` are already updated automatically by `PPTimeManager` — call this only for NPC arrays you manage yourself.
 
 ---
 
@@ -927,7 +929,8 @@ Checks if NPC will be at a location at a specific time.
 func is_npc_available_at_time(
     npc: PPRuntimeNPC,
     hour: int,
-    location: PandoraReference
+    location: PandoraReference,
+    minute: int = 0
 ) -> bool
 ```
 
@@ -937,6 +940,10 @@ var tavern = Pandora.get_reference("LOCATION_TAVERN")
 
 if PPNPCUtils.is_npc_available_at_time(npc, 20, tavern):
     print("NPC will be at tavern at 8 PM")
+
+# 1.5.0+: minute precision
+if PPNPCUtils.is_npc_available_at_time(npc, 20, tavern, 30):
+    print("NPC will be at tavern at 8:30 PM")
 ```
 
 ---
@@ -966,27 +973,63 @@ else:
     print("NPC never visits this location")
 ```
 
+> This function checks whole hours only: an entry that starts at `08:30` is reported at `09:00`. Use `get_next_available_minute()` for minute-precise schedules.
+
+---
+
+### get_next_available_minute()
+
+**1.5.0+** — Minute-accurate version of `get_next_available_time()`.
+
+```gdscript
+func get_next_available_minute(
+    npc: PPRuntimeNPC,
+    location: PandoraReference,
+    current_minute_of_day: int
+) -> int
+```
+
+**Parameters:**
+- `current_minute_of_day`: Current time as minutes since midnight (0-1439) — see `PPTimeManager.get_minute_of_day()`
+
+**Returns:** Minute of the day (0-1439) when the NPC will be at location, or `-1` if never
+
+**Example:**
+```gdscript
+var shop = Pandora.get_reference("LOCATION_SHOP")
+var next = PPNPCUtils.get_next_available_minute(npc, shop, PPTimeManager.get_minute_of_day())
+
+if next >= 0:
+    print("NPC will be at shop at %02d:%02d" % [next / 60, next % 60])  # e.g. "08:30"
+```
+
 ---
 
 ### get_schedule_preview()
 
-Gets 24-hour schedule preview for UI display.
+Gets a 24-hour schedule preview for UI display.
 
 ```gdscript
-func get_schedule_preview(npc: PPRuntimeNPC) -> Array
+func get_schedule_preview(npc: PPRuntimeNPC, step_minutes: int = 60) -> Array
 ```
 
-**Returns:** Array of dictionaries with `hour`, `location`, and `activity` keys
+**Parameters:**
+- `step_minutes`: Slot size in minutes — `60` = one slot per hour (default), `30` = half hours, `15` = quarter hours (1.5.0+)
+
+**Returns:** Array of dictionaries with `hour`, `minute` (1.5.0+), `location`, and `activity` keys
 
 **Example:**
 ```gdscript
-var schedule = PPNPCUtils.get_schedule_preview(npc)
+# Half-hour preview (48 slots)
+var schedule = PPNPCUtils.get_schedule_preview(npc, 30)
 
 for entry in schedule:
-    print("%02d:00 - %s at %s" % [
+    var location = entry["location"]
+    print("%02d:%02d - %s at %s" % [
         entry["hour"],
+        entry["minute"],
         entry["activity"],
-        entry["location"].get_entity().get_string("name")
+        location.get_entity().get_string("name") if location else "-"
     ])
 ```
 

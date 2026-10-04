@@ -810,36 +810,36 @@ if merchant_entity.can_restock():
 
 #### Define NPC Schedule
 
-Create **PPNPCSchedule** resource in Pandora editor:
+Every NPC entity has a `schedule` property, edited in the Pandora editor: toggle **Enabled**, pick a **Default Location** and add **Entries** (start/end time, location, activity, priority). Since **1.5.0** entries have minute precision (e.g. `08:30 – 17:45`).
 
 ```gdscript
 var npc_entity = Pandora.get_entity("BLACKSMITH") as PPNPCEntity
 
 if npc_entity.has_schedule():
-    var schedule = npc_entity.get_schedule()  # PPNPCSchedule
+    var schedule = npc_entity.get_schedule()  # PPNPCSchedule (a copy)
 
-    # Schedule defines hourly activities and locations
-    # Example:
-    # 6-12h: "working" at "blacksmith_shop"
-    # 12-13h: "eating" at "tavern"
-    # 13-18h: "working" at "blacksmith_shop"
-    # 18-22h: "relaxing" at "home"
-    # 22-6h: "sleeping" at "home"
+    # Example routine:
+    # 06:30-12:00 "work"  at "Blacksmith Shop"
+    # 12:00-12:45 "idle"  at "Tavern"
+    # 12:45-18:00 "trade" at "Blacksmith Shop"
+    # 22:30-06:30 "sleep" at "Home"
+    print(schedule.get_activity_at_time(12, 30))  # "idle"
 ```
+
+See the [💎 NPC Routine Tutorial](../tutorials/npc-routine.md) for the full setup.
 
 #### Update NPC Schedule at Runtime
 
 ```gdscript
-# Update NPC location/activity based on current hour
-var current_hour = PPTimeManager.get_current_hour()  # 0-23
-runtime_npc.update_schedule(current_hour)
+# Update NPC location/activity based on current time (minute is optional)
+runtime_npc.update_schedule(PPTimeManager.get_current_hour(), PPTimeManager.get_current_minute())
 
-# Listen to schedule changes
+# Listen to schedule changes (emitted only when something changes)
 runtime_npc.activity_changed.connect(_on_activity_changed)
 runtime_npc.schedule_location_changed.connect(_on_location_changed)
 
 func _on_activity_changed(old_activity: String, new_activity: String):
-    print("%s is now %s" % [runtime_npc.get_npc_name(), new_activity])
+    print("NPC is now %s" % new_activity)
 
 func _on_location_changed(target_location: PandoraReference):
     var location = target_location.get_entity()
@@ -848,16 +848,9 @@ func _on_location_changed(target_location: PandoraReference):
 
 #### Automatic Schedule Management
 
-```gdscript
-# Connect to time manager
-PPTimeManager.hour_changed.connect(_on_hour_changed)
+NPCs spawned with `PPNPCManager.spawn_npc()` are updated automatically: **PPTimeManager** calls `PPNPCManager.update_all_schedules(hour, minute)` every time the game minute changes. No code needed.
 
-func _on_hour_changed(new_hour: int):
-    # Update all NPCs with schedules
-    for npc in get_all_npcs():
-        if npc.get_npc_entity().has_schedule():
-            npc.update_schedule(new_hour)
-```
+For NPCs you track yourself, use `PPNPCUtils.update_all_schedules(npcs, hour, minute)`.
 
 #### Get Current Activity
 

@@ -480,24 +480,27 @@ if restocked:
 ### update_all_schedules
 
 ```gdscript
-func update_all_schedules(current_game_hour: int) -> void
+func update_all_schedules(current_game_hour: int, current_game_minute: int = 0) -> void
 ```
 
-**💎 Premium Only** - Updates all NPC schedules based on current game hour.
+**💎 Premium Only** - Updates all NPC schedules based on current game time.
 
 **Parameters:**
 - `current_game_hour` (int) - Current hour (0-23)
+- `current_game_minute` (int) - Current minute (0-59), optional — 1.5.0+
 
 **Notes:**
-- Called automatically by PPTimeManager when hour changes
+- Called automatically by PPTimeManager every time the game minute changes (on the hour before 1.5.0)
 - Updates location and activity for all NPCs with schedules
 
 **Example:**
 ```gdscript
 # 💎 Premium
 # Manually update schedules
-var current_hour = PPTimeManager.get_current_hour()
-PPNPCManager.update_all_schedules(current_hour)
+PPNPCManager.update_all_schedules(
+    PPTimeManager.get_current_hour(),
+    PPTimeManager.get_current_minute()
+)
 ```
 
 ---

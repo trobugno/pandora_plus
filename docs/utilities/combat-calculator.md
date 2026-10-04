@@ -34,6 +34,8 @@ Factor used in defense calculations. Controls how much defense reduces incoming 
 
 **Configured via:** `PandoraPlusSettings.COMBAT_SETTING_DEFENSE_REDUCTION_FACTOR`
 
+**Default:** `0.5`
+
 ---
 
 ###### `ARMOR_DIMINISHING_RETURNS: float`

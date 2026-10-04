@@ -17,6 +17,7 @@ The **PPTimeManager** provides a robust time management system for tracking game
 - ⏸️ **Pause/Resume** - Pause time during menus or cutscenes
 - 📅 **Day Tracking** - Track current game day
 - 🔔 **Hour/Day Signals** - React to time changes
+- ⏱️ **Minute Tracking** - 💎 Premium 1.5.0+: current minute, `minute_changed` signal, minute-precise NPC schedules
 - 🔄 **NPC Schedule Integration** - Automatically updates NPC routines
 - 💾 **Save/Load Support** - Persist time state across sessions
 
@@ -24,6 +25,7 @@ The **PPTimeManager** provides a robust time management system for tracking game
 - **PPTimeManager** - Autoload singleton managing time
 - World time (total seconds elapsed)
 - Current hour (0-23) and day (1+)
+- Current minute (0-59) — 💎 Premium 1.5.0+
 - Time scale and pause state
 
 ---
@@ -129,6 +131,9 @@ PPTimeManager.advance_hours(2)  # Advance 2 hours
 
 # Advance by days
 PPTimeManager.advance_days(1)  # Advance 1 day
+
+# 💎 Premium 1.5.0+: advance by minutes
+PPTimeManager.advance_minutes(30)  # Advance half an hour
 ```
 
 ### Set Specific Time
@@ -139,6 +144,9 @@ PPTimeManager.set_current_hour(14)  # Set to 2pm
 
 # Set to specific day and hour
 PPTimeManager.set_time(5, 8)  # Day 5, 8am
+
+# 💎 Premium 1.5.0+: optional minute
+PPTimeManager.set_time(5, 8, 30)  # Day 5, 8:30am
 
 # Set world time directly (in seconds)
 PPTimeManager.set_world_time(172800.0)  # 2 days worth of seconds
@@ -269,6 +277,10 @@ var hour = PPTimeManager.get_current_hour()
 # Get current day (1+)
 var day = PPTimeManager.get_current_day()
 
+# 💎 Premium 1.5.0+: current minute (0-59) and minutes since midnight (0-1439)
+var minute = PPTimeManager.get_current_minute()
+var minute_of_day = PPTimeManager.get_minute_of_day()  # e.g. 14:30 -> 870
+
 # Get formatted strings
 var time_24h = PPTimeManager.get_formatted_time(true)   # "14:30"
 var time_12h = PPTimeManager.get_formatted_time(false)  # "2:30 PM"
@@ -324,6 +336,20 @@ func _on_hour_changed(old_hour: int, new_hour: int):
 	update_lighting(new_hour)
 ```
 
+### Minute Changed
+
+**💎 Premium 1.5.0+** - Emitted whenever the game minute changes.
+
+```gdscript
+PPTimeManager.minute_changed.connect(_on_minute_changed)
+
+func _on_minute_changed(old_minute: int, new_minute: int):
+	# Update a digital clock every game minute
+	clock_label.text = PPTimeManager.get_formatted_time()  # "14:30"
+```
+
+> With a high time scale several game minutes can pass in a single frame: the signal is emitted once per frame with the latest minute, so don't rely on receiving every single minute.
+
 ### Day Changed
 
 ```gdscript
@@ -377,22 +403,28 @@ func _on_scale_changed(old_scale: float, new_scale: float):
 
 ### Automatic Schedule Updates
 
-When hour changes, PPTimeManager automatically updates all NPC schedules:
+PPTimeManager automatically updates all NPC schedules as time passes:
+
+- **💎 Premium 1.5.0+** — schedules are refreshed every time the **game minute** changes, so entries can start and end at any minute (e.g. `08:30 – 17:45`).
+- **Before 1.5.0 / Core** — schedules are refreshed when the **hour** changes.
 
 ```gdscript
-# This happens automatically when hour changes
-func _on_hour_changed(old_hour: int, new_hour: int):
-	# PPTimeManager calls PPNPCManager.update_all_schedules(new_hour)
-	# All NPCs with schedules are updated
-	pass
+# This happens automatically — no code needed.
+# Internally PPTimeManager calls:
+#   PPNPCManager.update_all_schedules(current_hour, current_minute)
 ```
+
+NPCs only emit `schedule_location_changed` / `activity_changed` when their location or activity actually changes, so per-minute updates don't spam your handlers.
 
 ### Manual Schedule Update
 
 ```gdscript
-# Force update all NPC schedules
+# Force update all NPC schedules (e.g. after loading a save or editing a schedule at runtime)
 if has_node("/root/PPNPCManager"):
-	PPNPCManager.update_all_schedules(PPTimeManager.get_current_hour())
+	PPNPCManager.update_all_schedules(
+		PPTimeManager.get_current_hour(),
+		PPTimeManager.get_current_minute()  # 💎 Premium 1.5.0+, optional
+	)
 ```
 
 ---

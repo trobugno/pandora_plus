@@ -12,7 +12,9 @@
   - [🔸Player Data](/core-systems/player-data.md)
   - [🔸Runtime Stats](/core-systems/runtime-stats.md)
   - [🔸Inventory System](/core-systems/inventory-system.md)
+  - [💎Currency System](/core-systems/currency-system.md)
   - [💎Equipment System](/core-systems/equipment-system.md)
+  - [💎Item & Equipment Effects](/core-systems/item-equipment-effects.md)
   - [🔸Save/Load System](/core-systems/save-load-system.md)
   - [🔸Time Manager](/core-systems/time-manager.md)
 - 📚 API Reference
@@ -51,6 +53,7 @@
   - [🔸PPCombatCalculator](/utilities/combat-calculator.md)
   - [🔸PPInventoryUtils](/utilities/inventory-utils.md)
   - [💎PPEquipmentUtils](/utilities/equipment-utils.md)
+  - [💎PPCurrencyUtils](/utilities/currency-utils.md)
   - [🔸PPRecipeUtils](/utilities/recipe-utils.md)
 - 💡 Tutorials
   - [🔸Create your first RPG](/coming_soon.md)

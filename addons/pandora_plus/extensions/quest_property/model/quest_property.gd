@@ -294,6 +294,12 @@ func save_data(fields_settings: Array[Dictionary], objective_fields_settings: Ar
 	if category_field["enabled"]:
 		result["category"] = _category
 
+	# Always saved: load_data defaults it to true, so a quest set to complete by hand
+	# (e.g. when talking to its giver) would otherwise auto-complete after a reload.
+	result["auto_complete"] = _auto_complete
+	# Always saved: no field setting controls it, so it would reset to false on reload.
+	result["hidden"] = _hidden
+
 	return result
 
 ## Creates a deep copy of this quest

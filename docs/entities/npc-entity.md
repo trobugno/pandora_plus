@@ -261,7 +261,7 @@ if npc_entity.clear_sold_items_on_restock():
 
 ###### 💎 `has_schedule() -> bool`
 
-Returns `true` if NPC has a schedule/routine.
+Returns `true` if the NPC has a schedule and its **Enabled** flag is on.
 
 **Premium Only**
 
@@ -269,7 +269,7 @@ Returns `true` if NPC has a schedule/routine.
 
 ###### 💎 `get_schedule() -> PPNPCSchedule`
 
-Returns NPC's schedule resource defining hourly activities and locations.
+Returns NPC's schedule, defining activities and locations throughout the day (minute precision since 1.5.0).
 
 **Returns:** `PPNPCSchedule` instance or `null`
 
@@ -285,6 +285,55 @@ if npc_entity.has_schedule():
         var activity_at_noon = schedule.get_activity_at_time(12)
         print("At noon: %s at %s" % [activity_at_noon, location_at_noon.get_entity().get_string("name")])
 ```
+
+---
+
+#### 💎 `PPNPCSchedule` & `PPScheduleEntry`
+
+The `schedule` property is edited in the Pandora editor: open an NPC, toggle **Enabled**, pick a **Default Location**, and use the edit button next to **Entries** to add time slots. Each entry has a start/end time (hour **and minute** since 1.5.0), a location, an activity and a priority.
+
+- Time ranges are **start-inclusive, end-exclusive** and can wrap around midnight (`22:30 – 06:15`).
+- When entries overlap, the one with the **highest priority** wins.
+- Outside every entry the NPC goes to the default location with activity `"idle"`.
+- The minute fields can be disabled in the Extensions settings (`PPScheduleEntry` → `Minutes`) to keep hour-only schedules.
+
+**PPNPCSchedule** — `minute` parameters are optional (default `0`, 1.5.0+):
+
+| Method | Description |
+|--------|-------------|
+| `get_entry_at_time(hour, minute := 0) -> PPScheduleEntry` | Highest-priority active entry, or `null` (1.5.0+) |
+| `get_location_at_time(hour, minute := 0) -> PandoraReference` | Location at that time, or the default location |
+| `get_activity_at_time(hour, minute := 0) -> String` | Activity at that time, or `"idle"` |
+| `get_entries()` / `add_entry(entry)` / `remove_entry(entry)` / `clear_entries()` | Entry management |
+| `get_enabled()` / `set_enabled(value)` | Enable/disable the schedule |
+| `get_default_location_entity()` / `set_default_location(entity)` | Fallback location |
+
+**PPScheduleEntry:**
+
+| Method | Description |
+|--------|-------------|
+| `PPScheduleEntry.new(start_hour, end_hour, location, activity, priority, start_minute := 0, end_minute := 0)` | Constructor (`location`: `PandoraEntity`, `PandoraReference` or `null`) |
+| `get/set_start_hour()`, `get/set_end_hour()` | Hours (0-23) |
+| `get/set_start_minute()`, `get/set_end_minute()` | Minutes (0-59) — 1.5.0+ |
+| `get_start_minute_of_day()`, `get_end_minute_of_day()` | Time as minutes since midnight (0-1439) — 1.5.0+ |
+| `is_active_at_time(hour, minute := 0) -> bool` | Whether the entry covers that time |
+| `is_active_at_minute_of_day(minute_of_day) -> bool` | Same, with minutes since midnight — 1.5.0+ |
+
+**Example — querying a schedule:**
+```gdscript
+var schedule := npc_entity.get_schedule()
+
+# Given an entry 08:30 – 12:00 "work" set up in the editor:
+print(schedule.get_activity_at_time(8, 15))  # "idle" (not started yet)
+print(schedule.get_activity_at_time(8, 30))  # "work"
+
+var entry := schedule.get_entry_at_time(9, 0)
+if entry:
+    print("%02d:%02d – %02d:%02d" % [entry.get_start_hour(), entry.get_start_minute(),
+        entry.get_end_hour(), entry.get_end_minute()])
+```
+
+> `get_schedule()` returns a **copy** of the schedule stored in the NPC entity: modifying it from code does not change the NPC's routine. Define routines in the Pandora editor.
 
 ---
 

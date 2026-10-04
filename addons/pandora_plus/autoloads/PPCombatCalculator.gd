@@ -1,9 +1,9 @@
 extends Node
 
 # Initialize with sensible defaults in case methods are called before _ready()
-var DEFENSE_REDUCTION_FACTOR : float = 0.01
+var DEFENSE_REDUCTION_FACTOR : float = PandoraPlusSettings.COMBAT_SETTING_DEFENSE_REDUCTION_FACTOR_VALUE
 var ARMOR_DIMINISHING_RETURNS : float = 100.0
-var CRIT_DAMAGE_BASE : float = 1.5
+var CRIT_DAMAGE_BASE : float = PandoraPlusSettings.COMBAT_SETTING_CRIT_DAMAGE_BASE_VALUE # percentage (150 = x1.5)
 var CRIT_RATE_CAP : float = 100.0
 
 func _ready() -> void:

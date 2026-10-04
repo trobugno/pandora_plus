@@ -179,6 +179,11 @@ func can_afford(price: int) -> bool:
     return inventory.game_currency >= price
 ```
 
+> 💎 **Multiple currencies (Premium).** `game_currency` is the *default* wallet. Premium
+> adds optional multi-currency support — fixed-rate denominations (copper/silver/gold) and
+> independent wallets (gems, tokens) — stored in `inventory.extra_currencies`. Single
+> currency games are unaffected. See the [Currency System](currency-system.md).
+
 ---
 
 ### 4. Weight and Value Tracking

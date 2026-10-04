@@ -5,7 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
-## [1.2.8-core] (Current) - 2026-08-10
+## [1.2.10-core] (Current) - 2026-10-04
+
+#### 🐛 Bug Fixes
+
+- 🔧 **Quests keep their "Auto Complete" and "Hidden" options after a reload.** `PPQuest.save_data()` never wrote `auto_complete` or `hidden`, so on reload they fell back to their defaults: a quest meant to be completed by hand (e.g. by talking to its giver) auto-completed as soon as its objectives were done, and hidden quests became visible. Both are now always saved. Quests saved before this fix still need the options re-set once and the data saved again.
+
+---
+## [1.2.9-core] - 2026-09-28
+
+#### 🐛 Bug Fixes
+
+- 🔧 **Critical hits deal 150% damage again when `crit_damage` is 0.** `PPCombatCalculator` fell back to a built-in base of `1.5` instead of `150` (the `crit_damage_base` setting is a percentage), so when the setting was left at its default — which Godot does not write to `project.godot` — a critical hit dealt 1.5% of the damage instead of 150%. The fallback now matches the setting's default.
+- 🔧 **`DEFENSE_REDUCTION_FACTOR` fallback aligned with its project setting** (`0.5` instead of `0.01`). The value is not used by the current damage formulas, so damage is unchanged — this only keeps the property consistent for code that reads it.
+
+---
+## [1.2.8-core] - 2026-08-10
 
 #### 🔧 Maintenance
 
