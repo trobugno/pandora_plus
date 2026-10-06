@@ -5,8 +5,8 @@
     "changelog": "- 🔧 Fixed quests losing their \"Auto Complete\" and \"Hidden\" options after a reload (manual-completion quests auto-completed, hidden quests became visible)."
   },
   "premium": {
-    "version": "1.5.0-premium",
+    "version": "1.6.1-premium",
     "download_url": "https://trobugno.itch.io/pandora-plus-premium",
-    "changelog": "- 🎁 Item & Equipment Effects: items and equipment can carry schema-driven effects with automatic, translated descriptions; passive stat effects apply on equip.\n- 🎁 Currency System: one currency or many — fixed-rate denominations (copper/silver/gold) and independent wallets (gems, tokens). Fully opt-in and backward compatible.\n- ✨ NPC schedules with minute precision (e.g. 08:30 – 17:45), plus fixes for schedule editing and NPC location checks.\n- 🔧 Fixed critical hits dealing 1.5% of the damage instead of 150% when `crit_damage` is 0.\n- 🔧 Fixed quests losing their \"Auto Complete\" and \"Hidden\" options after a reload.\n- ⚠️ Breaking: `PPPlayerManager.currency_changed` now includes the currency code."
+    "changelog": "- 🔌 New talent_learned(talent_id) signal: fires once when a talent is learned (first XP or learn_talent()), before any level up. Not emitted when loading a save.\n- 🎁 Perk Grant Modes: perks can now be granted automatically (AUTO) or grow with the talent level (TALENT_LEVEL, with optional level thresholds), without costing points. Fully opt-in: existing perks keep using points.\n- 🎁 New condition PERK_RANK_COUNT: \"at least N of these perks at rank X\", with no custom expression needed.\n- ⚙️ New setting skill_tree/starting_points: choose whether a newly learned talent starts with 1 perk point (default) or 0.\n- 🔌 New API: perk_auto_granted signal, refresh_auto_perks(), get_allocated_rank(), learn_talent()."
   }
 }

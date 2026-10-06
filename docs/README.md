@@ -4,7 +4,7 @@ Welcome to the **Pandora+** documentation! This comprehensive guide will help yo
 
 ## 🎯 What is Pandora+?
 
-Pandora+ extends [Pandora by BitBrain](https://github.com/bitbrain/pandora) with specialized RPG-oriented data properties and runtime systems. It provides everything you need to create complex RPG mechanics without reinventing the wheel.
+Pandora+ extends [Pandora by bitbrain](https://github.com/bitbrain/pandora) with specialized RPG-oriented data properties and runtime systems. It provides everything you need to create complex RPG mechanics without reinventing the wheel.
 
 **Pandora+ comes in two editions:**
 - **Core (Free & Open Source)** - *v1.2.7-core* :
@@ -166,5 +166,5 @@ Pandora+ (Core) is open source and welcomes contributions!
 ## 🙏 Credits
 
 - **Pandora+** created by [Trobugno](https://github.com/trobugno)
-- Built on top of [Pandora](https://bitbra.in/pandora) by [BitBrain](https://github.com/bitbrain)
+- Built on top of [Pandora](https://bitbra.in/pandora) by [bitbrain](https://github.com/bitbrain)
 - Powered by [Godot Engine](https://godotengine.org/)

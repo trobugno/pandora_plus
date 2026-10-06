@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### 🐛 Bug Fixes
 
 - 🔧 **Critical hits deal 150% damage again when `crit_damage` is 0.** `PPCombatCalculator` fell back to a built-in base of `1.5` instead of `150` (the `crit_damage_base` setting is a percentage), so when the setting was left at its default — which Godot does not write to `project.godot` — a critical hit dealt 1.5% of the damage instead of 150%. The fallback now matches the setting's default.
+  **Upgrade note:** `PPCombatCalculator.CRIT_DAMAGE_BASE` is a percentage (`150` = x1.5). Code that reads it directly as a multiplier must divide it by 100.
 - 🔧 **`DEFENSE_REDUCTION_FACTOR` fallback aligned with its project setting** (`0.5` instead of `0.01`). The value is not used by the current damage formulas, so damage is unchanged — this only keeps the property consistent for code that reads it.
 
 ---

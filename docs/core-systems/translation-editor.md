@@ -136,6 +136,8 @@ npcs.blacksmith.quest_data.objectives.0.description
 | Objective descriptions | `quest_data.objectives.0.description` | "Defeat 5 goblins" |
 | Reward names | `quest_data.rewards.0.reward_name` | "Gold Reward" |
 | Status effect descriptions | `status_effect.description` | "Increases attack by 10%" |
+| Perk names *(v1.6.1+)* | `talent_data.perks.<perk_id>.perk_name` | "Green Thumb" |
+| Perk descriptions *(v1.6.1+)* | `talent_data.perks.<perk_id>.description` | "Gather {value}% more..." |
 | String arrays | `dialogue_lines.0`, `.1`, etc. | "Hello, adventurer!" |
 
 ---
