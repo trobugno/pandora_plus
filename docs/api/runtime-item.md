@@ -15,6 +15,7 @@ This enables scenarios where two "Iron Sword" items can have different propertie
 **Core Features:**
 - Unique instance identification
 - Custom naming
+- Custom per-instance data *(v1.2.11-core / v1.6.2-premium)*
 - Full serialization
 
 **💎 Premium Features:**
@@ -33,6 +34,7 @@ This enables scenarios where two "Iron Sword" items can have different propertie
 | Unique weapons/armor | ❌ | ✅ |
 | 💎 Items with durability | ❌ | ✅ |
 | Renamed items | ❌ | ✅ |
+| Items with their own data (crafter, use counter, ...) | ❌ | ✅ |
 | 💎 Enchanted items | ❌ | ✅ |
 
 ---
@@ -50,6 +52,12 @@ This enables scenarios where two "Iron Sword" items can have different propertie
 ###### `custom_name_changed(old_name: String, new_name: String)`
 
 Emitted when the custom display name changes.
+
+---
+
+###### `custom_data_changed(key: String, value: Variant)`
+
+*(v1.2.11-core / v1.6.2-premium)* Emitted when a custom data key is set or removed. `value` is `null` when the key was removed.
 
 ---
 
@@ -121,12 +129,12 @@ var restored_sword = PPRuntimeItem.new(saved_data)
 
 ### Instance Identification
 
-###### `get_instance_id() -> String`
+###### `get_runtime_id() -> String`
 
 Returns the unique instance identifier.
 
 ```gdscript
-var id = runtime_item.get_instance_id()
+var id = runtime_item.get_runtime_id()
 print(id)  # "1704067200_123456789"
 ```
 
@@ -178,6 +186,38 @@ print(sword.get_display_name())  # "Dragonslayer"
 
 ---
 
+### Custom Data
+
+*(v1.2.11-core / v1.6.2-premium)* Game-defined data that belongs to one item instance and travels with it: through the inventory, chests, loot and save files. Typical uses: who crafted the item, how many times it was used, a growth or upgrade counter.
+
+Values must be save friendly: `String`, numbers, `bool`, `Array` and `Dictionary`. Saves go through JSON, so **numbers come back as `float`** after a load: convert them with `int()` where you need an integer.
+
+```gdscript
+var hoe = PPRuntimeItem.new(hoe_entity)
+hoe.set_custom("crafted_by", "player")
+hoe.set_custom("uses", 0)
+
+# Later
+hoe.set_custom("uses", int(hoe.get_custom("uses", 0)) + 1)
+if hoe.get_custom("crafted_by") == "player":
+    print("Made by you")
+```
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `get_custom(key, default = null)` | `Variant` | Value of `key`, or `default` when not set |
+| `set_custom(key, value)` | `void` | Sets `key`. Passing `null` removes it |
+| `erase_custom(key)` | `void` | Removes `key` (no-op if not set) |
+| `has_custom(key)` | `bool` | `true` if `key` is set |
+| `has_custom_data()` | `bool` | `true` if the item has any custom data |
+| `get_custom_data()` | `Dictionary` | Deep copy of all custom data |
+
+> Items with custom data stack **only with items holding the same custom data** (deep comparison: `2` and `2.0` count as equal, since saves turn numbers into floats). Items with different data keep their own slot, so the data is never lost in a merge. When you split one piece off a stack with `PPInventorySlot.create_single_slot()`, both stacks keep the data: the new slot gets a `clone()` of the runtime item.
+>
+> `has_same_custom_data(other) -> bool` runs the same comparison.
+
+---
+
 ### Entity Accessors
 
 These methods delegate to the underlying `PPItemEntity`:
@@ -218,6 +258,7 @@ Returns `true` if this item can stack with another in inventory.
 - Same entity type
 - Both stackable
 - Neither has custom name
+- Same custom data (or none on both)
 - 💎 Neither has durability, enchantments, or stats
 
 ---
@@ -455,6 +496,12 @@ var runtime_item = PPRuntimeItem.from_dict(data)
 
 ---
 
+###### `clone() -> PPRuntimeItem`
+
+*(v1.2.11-core / v1.6.2-premium)* Returns an independent copy of this instance with a new runtime ID. Custom data (and 💎 durability, enchantments and stats) is deep-copied, so changing the copy never affects the original.
+
+---
+
 ## Integration with Inventory
 
 ### Adding Runtime Items
@@ -488,11 +535,14 @@ else:
 ```json
 {
     "entity_id": "IRON_SWORD",
-    "instance_id": "1704067200_123456789",
+    "runtime_id": "1704067200_123456789",
     "custom_name": "Excalibur",
-    "item_data": { ... }
+    "item_data": { ... },
+    "custom_data": { "crafted_by": "player", "uses": 3 }
 }
 ```
+
+`custom_data` is written only when the item has some, so older saves look exactly the same.
 
 **💎 Premium (additional fields):**
 ```json
@@ -621,4 +671,4 @@ The system is fully backward compatible:
 
 ---
 
-*API Reference v1.2.6-core | v1.4.0-premium*
+*API Reference v1.2.11-core | v1.6.2-premium*

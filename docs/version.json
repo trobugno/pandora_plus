@@ -1,12 +1,12 @@
 {
   "core": {
-    "version": "1.2.10-core",
-    "download_url": "https://github.com/trobugno/pandora_plus/releases/download/v1.2.10-core/pandora_plus.zip",
-    "changelog": "- 🔧 Fixed quests losing their \"Auto Complete\" and \"Hidden\" options after a reload (manual-completion quests auto-completed, hidden quests became visible)."
+    "version": "1.2.11-core",
+    "download_url": "https://github.com/trobugno/pandora_plus/releases/download/v1.2.11-core/pandora_plus.zip",
+    "changelog": "- 🎁 New custom per-instance data on PPRuntimeItem: get_custom(), set_custom(), has_custom(), get_custom_data() and the custom_data_changed signal. Saved with the item, only when set.\n- 🔌 New PPRuntimeItem.clone(). Items with custom data stack only with items holding the same data.\n- 🔧 Fixed saves growing every time a PPRuntimeItem is saved and loaded. Existing saves are flattened when loaded, no migration needed.\n- 🔧 Fixed PPQuestManager.is_quest_active() returning true for completed and failed quests."
   },
   "premium": {
-    "version": "1.6.1-premium",
+    "version": "1.6.2-premium",
     "download_url": "https://trobugno.itch.io/pandora-plus-premium",
-    "changelog": "- 🔌 New talent_learned(talent_id) signal: fires once when a talent is learned (first XP or learn_talent()), before any level up. Not emitted when loading a save.\n- 🎁 Perk Grant Modes: perks can now be granted automatically (AUTO) or grow with the talent level (TALENT_LEVEL, with optional level thresholds), without costing points. Fully opt-in: existing perks keep using points.\n- 🎁 New condition PERK_RANK_COUNT: \"at least N of these perks at rank X\", with no custom expression needed.\n- ⚙️ New setting skill_tree/starting_points: choose whether a newly learned talent starts with 1 perk point (default) or 0.\n- 🔌 New API: perk_auto_granted signal, refresh_auto_perks(), get_allocated_rank(), learn_talent()."
+    "changelog": "- 🎁 New custom per-instance data on PPRuntimeItem: get_custom(), set_custom(), has_custom(), get_custom_data() and the custom_data_changed signal. Saved with the item, only when set.\n- 🔌 New PPRuntimeItem.clone(). Items with custom data stack only with items holding the same data.\n- 🔧 Fixed saves growing every time a PPRuntimeItem is saved and loaded. Existing saves are flattened when loaded, no migration needed.\n- 🔧 Fixed PPQuestManager.is_quest_active() returning true for completed and failed quests.\n- 🔧 Skill Tree: the perk dialog fits the screen again (fields scroll, buttons always visible).\n- 📝 (1.6.1) Perk descriptions with {value} placeholders, translatable in the Translation Editor.\n- 🔌 New talent_learned(talent_id) signal: fires once when a talent is learned (first XP or learn_talent()), before any level up. Not emitted when loading a save.\n- 🎁 Perk Grant Modes: perks can now be granted automatically (AUTO) or grow with the talent level (TALENT_LEVEL, with optional level thresholds), without costing points. Fully opt-in: existing perks keep using points.\n- 🎁 New condition PERK_RANK_COUNT: \"at least N of these perks at rank X\", with no custom expression needed.\n- ⚙️ New setting skill_tree/starting_points: choose whether a newly learned talent starts with 1 perk point (default) or 0.\n- 🔌 New API: perk_auto_granted signal, refresh_auto_perks(), get_allocated_rank(), learn_talent()."
   }
 }

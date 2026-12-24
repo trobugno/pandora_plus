@@ -76,7 +76,7 @@ func add_runtime_item(runtime_item: PPRuntimeItem, quantity: int = 1, new_slot: 
 			if s.has_runtime_item():
 				return s.runtime_item.can_stack_with(runtime_item)
 			# If slot has no runtime item, can merge if runtime has no custom data
-			return not runtime_item.has_custom_name()
+			return not runtime_item.has_custom_name() and not runtime_item.has_custom_data()
 		)
 
 		if compatible_slots:

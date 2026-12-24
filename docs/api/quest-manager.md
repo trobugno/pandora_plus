@@ -593,7 +593,7 @@ Checks if a quest is active.
 **Parameters:**
 - `quest_id` (String) - Quest identifier
 
-**Returns:** `bool` - `true` if quest is active
+**Returns:** `bool` - `true` if quest is active. Completed and failed quests return `false` (*v1.2.11-core / v1.6.2-premium*; earlier versions also returned `true` for them). Use `is_quest_completed()`, `is_quest_failed()` or `find_quest()` for closed quests.
 
 **Example:**
 ```gdscript

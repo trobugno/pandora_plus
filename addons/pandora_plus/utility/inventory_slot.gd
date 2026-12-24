@@ -116,9 +116,9 @@ func _can_runtime_merge_with(other_slot: PPInventorySlot) -> bool:
 
 	# If only one has runtime item, can only merge if runtime has no custom data
 	if runtime_item:
-		return not runtime_item.has_custom_name()
+		return not runtime_item.has_custom_name() and not runtime_item.has_custom_data()
 	if other_slot.runtime_item:
-		return not other_slot.runtime_item.has_custom_name()
+		return not other_slot.runtime_item.has_custom_name() and not other_slot.runtime_item.has_custom_data()
 
 	return true
 
@@ -150,10 +150,13 @@ func create_single_slot() -> PPInventorySlot:
 
 	# If we have a runtime item, create a new instance for the split
 	if runtime_item:
-		# For non-stackable items, the new slot gets the runtime item
-		# For stackable items, we don't typically have runtime items
-		new_slot_resource.runtime_item = runtime_item
-		runtime_item = null
+		if quantity > 1:
+			# Stack with per-instance data: both stacks keep it
+			new_slot_resource.runtime_item = runtime_item.clone()
+		else:
+			# Last piece: the runtime item moves to the new slot
+			new_slot_resource.runtime_item = runtime_item
+			runtime_item = null
 
 	new_slot_resource.quantity = 1
 	quantity -= 1

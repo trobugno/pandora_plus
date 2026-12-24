@@ -5,7 +5,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
-## [1.2.10-core] (Current) - 2026-10-04
+## [1.2.11-core] (Current) - 2026-12-24
+
+#### 🔌 API Additions
+
+- 🎁 **Custom per-instance data on `PPRuntimeItem`.** Store data that belongs to one item instance and must travel with it (who crafted it, a use counter, ...): `get_custom(key, default)`, `set_custom(key, value)` (null removes the key), `erase_custom(key)`, `has_custom(key)`, `has_custom_data()`, `get_custom_data()` (deep copy) and the `custom_data_changed(key, value)` signal.
+- Saved by `to_dict()` as `custom_data` only when set, so existing saves don't change. Values go through the save as JSON, so numbers come back as float.
+- Items with custom data stack only with items holding the **same** custom data (deep comparison; `2` and `2.0` count as equal, since saves turn numbers into floats). Items with different data, or with a custom name, keep their own slot. Splitting one piece off a stack (`PPInventorySlot.create_single_slot()`) now keeps the data on both stacks: the new slot gets a `clone()` of the runtime item.
+- New `PPRuntimeItem.clone()`: an independent deep copy with a new `runtime_id`.
+- New `PPRuntimeItem.has_same_custom_data(other)`.
+
+#### 🐛 Bug Fixes
+
+- 🔧 **Saves no longer grow every time a `PPRuntimeItem` is saved and loaded.** Each save/load cycle (and each `clone()`) stored the item's whole previous record inside `item_data`, one level deeper every time, until the save could become too deep for JSON to read. `item_data` now holds only the cached entity data, including any keys you added to it yourself. Existing saves are flattened when loaded, keeping the current values; no migration needed.
+- 🔧 **`PPQuestManager.is_quest_active()` no longer returns `true` for completed or failed quests.** It looked the quest up in every list, so a closed quest still counted as active. It now checks only the active quests; use `find_quest()` to look a quest up in any state.
+
+---
+## [1.2.10-core] - 2026-10-04
 
 #### 🐛 Bug Fixes
 

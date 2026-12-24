@@ -242,7 +242,7 @@ func find_active_quest(quest_id: String) -> PPRuntimeQuest:
 ## @param quest_id: Quest identifier
 ## @return bool: True if quest is active
 func is_quest_active(quest_id: String) -> bool:
-	return find_quest(quest_id) != null
+	return find_active_quest(quest_id) != null
 
 ## Checks if a quest is completed
 ## @param quest_id: Quest identifier
